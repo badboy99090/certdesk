@@ -1,0 +1,32 @@
+framework: Cyber Security Act 2024 (connectable products)
+authority: Australian Government (Cyber and Infrastructure Security Centre)
+version: "2026-10"
+source: https://www.cisc.gov.au
+applies_when:
+  - connectable: true
+obligations:
+  - id: en303645-assessment
+    what: Self-assess against ETSI EN 303 645 (basis of the incoming mandatory standard for relevant connectable products) and keep the assessment record
+    evidence: completed EN 303 645 assessment per product revision
+    fee: "0 (self-assessment)"
+    notes: Mandatory-security-standard obligations phase in under the Cyber Security Act 2024 - WATCH enforcement dates (VERIFY current phase-in)
+    verify: true
+  - id: no-default-passwords
+    what: Remove universal/default passwords - each unit unique or forced user-set on first boot
+    evidence: firmware design note
+    fee: "0"
+    applies_when:
+      - has_default_passwords: true
+  - id: vuln-disclosure
+    what: Publish a vulnerability disclosure policy (contact point, expected handling time)
+    evidence: policy document (website + in-box)
+    fee: "0"
+  - id: update-period
+    what: State the minimum security-update support period for the product (in box + product page)
+    evidence: support statement
+    fee: "0"
+  - id: ransomware-reporting
+    what: "IF a cyber security incident hits your business: ransomware payment reporting obligations apply within set windows - know the CISC contacts"
+    evidence: incident-response contact card in dossier
+    fee: "0"
+    notes: Informational standing obligation

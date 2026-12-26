@@ -1,0 +1,12 @@
+framework: GEMS (energy efficiency)
+authority: GEMS Regulator (DCCC)
+version: "2026-10"
+source: https://www.energyrating.gov.au/regulation/gems
+applies_when:
+  - ships_adapter: true
+obligations:
+  - id: adapter-gems
+    what: External 230 V power adapter shipped with product must meet the GEMS determination for external power supplies (level VI efficiency)
+    evidence: adapter model GEMS registration/proof of compliance from adapter supplier
+    fee: "0 (adapter maker's obligation - keep their paperwork)"
+    notes: Buy adapters with existing GEMS registration; file the maker's certificate in the vault

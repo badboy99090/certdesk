@@ -1,0 +1,17 @@
+framework: Privacy Act 1988
+authority: OAIC
+version: "2026-10"
+source: https://www.oaic.gov.au
+applies_when:
+  - collects_personal_data: true
+obligations:
+  - id: data-map
+    what: Map what personal data the product/app collects, where it flows, where it is stored
+    evidence: data-flow map in dossier
+    fee: "0"
+    notes: Small-business exemption (<$3M turnover) currently shields small suppliers - TRACK reform, the exemption is under review and may narrow (VERIFY status each watch cycle)
+    verify: true
+  - id: app-policy
+    what: "If the exemption no longer applies: APP-compliant privacy policy + collection notices"
+    evidence: privacy policy
+    fee: "0"

@@ -1,0 +1,27 @@
+framework: Electrical safety (QLD ESR 2013 / NEESS)
+authority: QLD Electrical Safety Office
+version: "2026-10"
+source: https://www.worksafe.qld.gov.au/licensing-and-registrations/electrical-licences/electrical-equipment
+applies_when:
+  - any:
+      - {mains_230v: true}
+      - {dc_above_selv: true}
+obligations:
+  - id: certification
+    what: Prescribed/declared electrical equipment must be certified by a recognised certifier and registered (NEESS national database) BEFORE sale in QLD
+    evidence: certificate of conformity + NEESS registration record
+    fee: "certifier fee varies (VERIFY)"
+    notes: "Products staying under SELV (extra-low voltage: <50 VAC / <120 VDC ripple-free) are OUTSIDE this framework - low-voltage DC boat gear does not need electrical-safety certification"
+    verify: true
+  - id: safety-standard
+    what: "Mains-powered ICT/AV equipment: certify against AS/NZS 62368.1 (behind the certification above)"
+    evidence: 62368.1 test report (via certifier)
+    fee: "included in certification typically (VERIFY)"
+    applies_when:
+      - mains_230v: true
+  - id: in-service
+    what: If equipment is also installed/serviced by your business, in-service inspection obligations apply to the installer
+    evidence: install records in Installs module
+    fee: "0"
+    applies_when:
+      - installed_by_us: true

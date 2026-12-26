@@ -1,0 +1,21 @@
+framework: ACMA Radiocommunications (RCM)
+authority: ACMA
+version: "2026-10"
+source: https://www.acma.gov.au/radiocommunications-equipment-rules
+applies_when:
+  - transmitters: true
+obligations:
+  - id: equipment-rules
+    what: Transmitter must comply with ACMA radiocommunications equipment rules for short-range devices (AS/NZS 4268 / listed EN standards)
+    evidence: RF test report or supplier declaration per equipment rules
+    fee: "usually same lab visit as EMC test (VERIFY)"
+    notes: Record every band + max power config used (2.4 GHz digital modulation under LIPD; 915-928 MHz under ISM class licence). Check EIRP/antenna gain limits per band (VERIFY current LIPD/ISM determinations)
+    verify: true
+  - id: class-licence-record
+    what: Operate only under class licence conditions (LIPD 2021 / ISM devices) - record band, EIRP, duty limits for each radio config sold
+    evidence: band configuration record in dossier
+    fee: "0"
+  - id: radio-instructions
+    what: Install instructions must not lead installers outside class licence limits (antenna type/gain restrictions)
+    evidence: install sheet clause
+    fee: "0"

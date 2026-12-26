@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- Part of CertDesk. Licence: MIT — see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CertDesk — compliance</title>
+<style>
+:root{
+--bg:#0b1c21;--panel:#10242a;--panel-2:#153037;
+--field:#0d2026;--line:rgba(191,227,220,.16);--line-2:rgba(191,227,220,.32);
+--fg:#edf3ee;--dim:#8fa8a2;
+--green:oklch(0.68 0.145 152);--amber:oklch(0.77 0.125 78);--red:oklch(0.67 0.185 25);
+--grey:#4a5c60;--accent:#ff5a24;--accent-2:#ff7a47;--accent-ink:#1b0c04;
+--lagoon:#bfe3dc;--link:#9fd8cb;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:"Inter","SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+--shadow-1:7px 8px 0 rgba(0,0,0,.38);
+--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+::selection{background:rgba(191,227,220,.28)}
+header{display:flex;gap:14px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:700 20px/1.1 var(--serif);letter-spacing:-.03em;margin:0;text-wrap:balance}
+header .co{color:var(--accent);font:600 .65rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:9px 12px 7px;cursor:pointer;font:600 13px/1 var(--sans);transition:color 200ms var(--ease),border-color 200ms var(--ease)}
+nav button:hover{color:var(--fg)}
+nav button.on{color:var(--fg);border-bottom-color:var(--accent)}
+main{padding:22px;max-width:1400px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{font:700 clamp(1.3rem,2.2vw,1.65rem)/1.2 var(--serif);letter-spacing:-.03em;margin:0 0 14px;color:var(--fg);text-wrap:balance}
+table{border-collapse:separate;border-spacing:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-1)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px;line-height:1.5}
+tr:last-child td{border-bottom:0}
+th{color:var(--dim);font:600 .62rem/1.6 var(--mono);text-transform:uppercase;letter-spacing:.1em;position:sticky;top:0;background:var(--panel)}
+th:first-child{border-top-left-radius:5px}
+th:last-child{border-top-right-radius:5px}
+td{transition:background-color 200ms var(--ease)}
+@media(hover:hover){tr:hover td{background:var(--panel-2)}}
+.cell{display:inline-block;width:100%;height:10px;border-radius:2px;min-width:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);animation:breathe 2.8s ease-in-out infinite}
+td:nth-child(2n) .cell{animation-delay:1.4s}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.5}}
+.c-green{background:var(--green)}.c-amber{background:var(--amber)}.c-red{background:var(--red)}.c-grey{background:var(--grey)}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font:600 10.5px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;border:1px solid transparent}
+.s-open{background:oklch(0.3 0.045 10/.55);color:oklch(0.84 0.06 10);border-color:oklch(0.6 0.09 10/.5)}
+.s-in_progress{background:oklch(0.32 0.05 80/.55);color:oklch(0.86 0.07 85);border-color:oklch(0.68 0.1 85/.5)}
+.s-compliant,.s-complete{background:oklch(0.3 0.05 152/.55);color:oklch(0.85 0.1 152);border-color:oklch(0.6 0.11 152/.5)}
+.s-not_applicable{background:var(--panel-2);color:var(--dim);border-color:var(--line)}
+.s-expired,.s-defects{background:oklch(0.3 0.07 25/.6);color:oklch(0.8 0.1 25);border-color:oklch(0.6 0.14 25/.5)}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:5px 9px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+button{font:600 13px/1.4 var(--sans);color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:5px 11px;cursor:pointer;transition:background-color 250ms var(--ease),border-color 250ms var(--ease),color 250ms var(--ease),box-shadow 250ms var(--ease),transform 250ms var(--ease)}
+@media(hover:hover){button:hover{background:#1a3a42;border-color:var(--line-2);transform:translateY(-1px)}}
+button:active{transform:scale(.96)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800;box-shadow:3px 4px 0 rgba(0,0,0,.45)}
+@media(hover:hover){button.pri:hover{background:var(--accent-2);border-color:var(--accent-2);transform:translateY(-2px)}}
+button.mini{padding:2px 8px;font-size:12px}
+button.danger{border-color:oklch(0.42 0.08 25);color:oklch(0.78 0.08 25)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow-1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 .65rem/1.5 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+input[type=date],input[type=text],input[type=number],select,textarea{min-width:120px}
+.muted{color:var(--dim);font-size:12.5px;line-height:1.55;text-wrap:pretty}
+.warn{color:var(--amber);font-size:11px;animation:breathe 3s ease-in-out infinite}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.back{margin-bottom:10px}
+td.d-over{color:oklch(0.76 0.13 25);font-weight:600}
+td.d-soon{color:var(--amber)}
+li{margin:4px 0}
+.checkline{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px}
+.checkline input[type=checkbox]{accent-color:var(--accent);margin-top:2px}
+textarea{width:100%;min-height:38px}
+.verift{color:var(--amber);font:600 10px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.clause{font-family:var(--serif);font-weight:600;font-size:13.5px;letter-spacing:-.005em}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px;transition:color 200ms var(--ease)}
+@media(hover:hover){a:hover{color:var(--lagoon)}}
+#detail{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section.on>*,#detail>*{animation:rise 500ms var(--ease) both}
+section.on>*:nth-child(2),#detail>*:nth-child(2){animation-delay:90ms}
+section.on>*:nth-child(3),#detail>*:nth-child(3){animation-delay:180ms}
+section.on>*:nth-child(4),#detail>*:nth-child(4){animation-delay:270ms}
+section.on>*:nth-child(5),#detail>*:nth-child(5){animation-delay:360ms}
+section.on>*:nth-child(6),#detail>*:nth-child(6){animation-delay:450ms}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important;animation-delay:0ms!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CertDesk</h1><span class="co" id="company"></span>
+  <nav>
+    <button data-tab="dashboard" class="on">Dashboard</button>
+    <button data-tab="products">Products</button>
+    <button data-tab="ip">IP</button>
+    <button data-tab="installs">Installs</button>
+    <button data-tab="watch">Watch</button>
+    <button data-tab="licences">Licences</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</header>
+<main>
+
+<section id="dashboard" class="on">
+  <h2>Compliance matrix</h2>
+  <div id="matrixWrap"></div>
+  <h2 style="margin-top:20px">Deadlines — next 90 days + overdue</h2>
+  <div id="deadlines"></div>
+</section>
+
+<section id="products">
+  <div id="plist">
+    <div class="row" style="margin-bottom:12px">
+      <button class="pri" onclick="showIntake()">+ New product</button>
+      <span class="muted">click a row for obligations, evidence, dossier, label</span>
+    </div>
+    <div id="intake" class="card" style="display:none"></div>
+    <div id="ptable"></div>
+  </div>
+  <div id="detail"></div>
+</section>
+
+<section id="ip">
+  <div class="row" style="margin-bottom:12px"><button class="pri" onclick="ipForm()">+ Add IP item</button>
+  <span class="muted">clocks auto-computed from priority/filing dates (12 mo complete/PCT, ~30 mo national phase, 5 yr design renewal)</span></div>
+  <div id="ipform" class="card" style="display:none"></div>
+  <div id="iptable"></div>
+</section>
+
+<section id="installs">
+  <div class="row" style="margin-bottom:12px"><button class="pri" onclick="installForm()">+ New install job</button></div>
+  <div id="installform" class="card" style="display:none"></div>
+  <div id="instable"></div>
+</section>
+
+<section id="watch">
+  <h2>Quarterly regulatory watch</h2>
+  <p class="muted">Open each source, check for changes affecting the rule, stamp it. Rule edits = git commit in ~/certdesk so diffs show which products are hit.</p>
+  <div id="watchtable"></div>
+</section>
+
+<section id="licences">
+  <div class="row" style="margin-bottom:12px"><button class="pri" onclick="licenceForm()">+ Add licence</button>
+  <span class="muted">electrical work licence, cabler registration, LROCP etc — expiry feeds deadlines</span></div>
+  <div id="licenceform" class="card" style="display:none"></div>
+  <div id="licencetable"></div>
+</section>
+
+<section id="settings">
+  <div class="card" style="max-width:520px">
+    <h2>Settings</h2>
+    <div class="field"><label>Company name</label><input id="cfgCompany" type="text"></div>
+    <div class="field" style="margin-top:8px"><label>ACMA Responsible Supplier code (blank until registered)</label><input id="cfgCode" type="text"></div>
+    <button class="pri" style="margin-top:10px" onclick="saveCfg()">Save</button>
+  </div>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let STATE=null, FIELDS=null, BANDS=null, CHECKLIST=null, SECTIONS=null, SLABELS=null;
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$('#'+b.dataset.tab).classList.add('on');
+});
+
+function fmtCell(c){return `<span class="cell c-${c}" title="${c}"></span>`}
+function badge(s){return `<span class="badge s-${esc(s)}">${esc(s)}</span>`}
+function daysTxt(d){return d<0?`${-d}d overdue`:d===0?'today':`in ${d}d`}
+
+async function loadState(){
+  STATE=await api('/api/state');FIELDS=STATE.profile_fields;BANDS=STATE.rf_bands;
+  $('#company').textContent=STATE.config.company+(STATE.config.supplier_code?' · RS '+STATE.config.supplier_code:'');
+  renderMatrix();renderDeadlines();renderProducts();
+  if(!STATE.config.supplier_code)$('.co').innerHTML+=' <span class="warn">· RS code not set (Settings)</span>';
+}
+function renderMatrix(){
+  const m=STATE.matrix;
+  let h='<table><tr><th>Product</th>'+m.frameworks.map(f=>`<th title="${esc(f)}">${esc(f.split(' ')[0].split('(')[0])}</th>`).join('')+'</tr>';
+  for(const p of STATE.products){
+    h+=`<tr><td><a href="#" onclick="openProduct(${p.id});return false"><b>${esc(p.name)}</b> ${esc(p.model)}${p.demo?' <span class="muted">(demo)</span>':''}</a></td>`+
+       m.frameworks.map(f=>'<td>'+fmtCell(m.cells[p.id][f])+'</td>').join('')+'</tr>';
+  }
+  $('#matrixWrap').innerHTML=h+'</table>';
+}
+function renderDeadlines(){
+  const d=STATE.deadlines;
+  if(!d.length){$('#deadlines').innerHTML='<p class="muted">Nothing due in 90 days. Add licence/IP dates, set obligation renewal dates.</p>';return}
+  $('#deadlines').innerHTML='<table><tr><th>Date</th><th>When</th><th>Kind</th><th>What</th></tr>'+
+    d.map(x=>`<tr class="deadline-row"><td>${esc(x.date)}</td><td class="${x.days<=0?'d-over':x.days<14?'d-soon':''}">${daysTxt(x.days)}</td><td class="muted">${esc(x.kind)}</td><td>${esc(x.label)}</td></tr>`).join('')+'</table>';
+}
+function renderProducts(){
+  let h='<table><tr><th>Product</th><th>Model</th><th>Rev</th><th>Status</th><th></th></tr>';
+  for(const p of STATE.products)h+=`<tr><td><a href="#" onclick="openProduct(${p.id});return false"><b>${esc(p.name)}</b></a></td><td>${esc(p.model)}</td><td>${esc(p.hw_rev)}</td><td>${esc(p.status)}</td><td><button class="mini danger" onclick="delProduct(${p.id})">del</button></td></tr>`;
+  $('#ptable').innerHTML=h+'</table>';
+}
+
+// ---------- intake
+function showIntake(){
+  const el=$('#intake');el.style.display='block';
+  let f='<div class="grid2"><div class="field"><label>Name</label><input id="inName"></div>'+
+    '<div class="field"><label>Model</label><input id="inModel"></div>'+
+    '<div class="field"><label>HW rev</label><input id="inRev"></div>'+
+    '<div class="field"><label>Status</label><select id="inStatus"><option>draft</option><option>active</option></select></div></div><div class="grid2" style="margin-top:10px">';
+  for(const[k,v]of Object.entries(FIELDS)){
+    if(v.type==='bool')f+=`<div class="checkline"><input type="checkbox" id="in_${k}"><label for="in_${k}" style="margin:0">${esc(v.label)}</label></div>`;
+    else f+=`<div class="field"><label>${esc(v.label)}</label><select id="in_${k}">${v.choices.map(c=>`<option>${c}</option>`).join('')}</select></div>`;
+  }
+  f+='</div><button class="pri" style="margin-top:10px" onclick="createProduct()">Create &amp; expand obligations</button>';
+  el.innerHTML='<h2>New product intake</h2>'+f;
+}
+async function createProduct(){
+  const b={name:$('#inName').value,model:$('#inModel').value,hw_rev:$('#inRev').value,status:$('#inStatus').value,rf_bands:[]};
+  for(const k of Object.keys(FIELDS)){const el=$('#in_'+k);b[k]=el.type==='checkbox'?el.checked:el.value}
+  const r=await api('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  $('#intake').style.display='none';await loadState();openProduct(r.id);
+}
+async function delProduct(id){if(!confirm('Delete product + its obligations + evidence records?'))return;
+  await api('/api/products/'+id,{method:'DELETE'});await loadState();$('#detail').style.display='none'}
+
+// ---------- product detail
+async function openProduct(id){
+  const d=await api('/api/products/'+id),p=d.product;
+  $('#plist').style.display='none';const det=$('#detail');det.style.display='block';
+  let prof=Object.entries(FIELDS).map(([k,v])=>{
+    const val=p.profile[k];return v.type==='bool'
+      ?`<div class="checkline"><input type="checkbox" id="pr_${k}" ${val?'checked':''} onchange="updProfile(${id})"><label for="pr_${k}" style="margin:0">${esc(v.label)}</label></div>`
+      :`<div class="field"><label>${esc(v.label)}</label><select id="pr_${k}" onchange="updProfile(${id})">${v.choices.map(c=>`<option ${c===val?'selected':''}>${c}</option>`).join('')}</select></div>`;
+  }).join('');
+  let obs='<table><tr><th>Obligation</th><th>Status</th><th>Due</th><th>Renewal/expiry</th><th>Evidence</th><th>Fee</th></tr>';
+  for(const o of d.obligations){
+    const evs=d.evidence.filter(e=>e.obligation_id===o.id);
+    obs+=`<tr><td><b class="clause">${esc(o.framework)}</b> · <span class="muted">${esc(o.rule_id)}</span><br>${esc(o.what)}<br><span class="muted">evidence: ${esc(o.evidence)}</span>${o.notes?`<br><span class="muted">${esc(o.notes)}</span>`:''}${o.verify?'<br><span class="verift">VERIFY fee/date</span>':''}</td>`+
+      `<td>${badge(o.status)}</td>`+
+      `<td><input type="date" value="${o.due||''}" onchange="updOb(${o.id},'due',this.value)"></td>`+
+      `<td><input type="date" value="${o_expiry(o)||''}" onchange="updOb(${o.id},'expiry',this.value)"></td>`+
+      `<td>${evs.map(e=>`<div>📎 <a href="/api/evidence/${e.id}/file">${esc(e.filename)}</a> <span class="muted">${e.sha256?e.sha256.slice(0,8):''}${e.expires?' · exp '+esc(e.expires):''}</span></div>`).join('')||'<span class="muted">none</span>'}</td>`+
+      `<td class="muted">${esc(o.fee)}</td></tr>`;
+  }
+  obs+='</table>';
+  det.innerHTML=`<button class="back" onclick="closeProduct()">&larr; back</button>
+   <div class="card"><h2>${esc(p.name)} ${esc(p.model)} rev ${esc(p.hw_rev)} ${p.demo?'<span class="muted">(demo — edit or delete)</span>':''}</h2>
+   <div class="row"><a href="/product/${p.id}/dossier" target="_blank">📄 dossier (print/PDF)</a>
+   <a href="/product/${p.id}/label.svg" target="_blank">🏷 RCM label SVG</a>
+   <span class="muted">${d.not_applicable_count} obligations not applicable</span></div></div>
+   <div class="card"><h2>Intake profile (changes re-run rules)</h2><div class="grid2">${prof}</div></div>
+   <div class="card"><h2>Obligations</h2>${obs}</div>
+   <div class="card"><h2>Evidence vault</h2>
+     <form onsubmit="return upEv(event,${p.id})"><div class="row">
+     <input type="file" name="file" required>
+     <select name="obligation_id"><option value="">— link obligation —</option>${d.obligations.map(o=>`<option value="${o.id}">${esc(o.rule_id)}</option>`).join('')}</select>
+     <input type="date" name="expires" title="expires"><button class="pri">Upload</button></div></form>
+     <table style="margin-top:10px"><tr><th>File</th><th>Linked</th><th>Expires</th><th>sha256</th></tr>
+     ${d.evidence.map(e=>`<tr><td><a href="/api/evidence/${e.id}/file">${esc(e.filename)}</a></td><td class="muted">${esc(d.obligations.find(o=>o.id===e.obligation_id)?.rule_id||'')}</td><td>${esc(e.expires||'')}</td><td class="muted">${esc(e.sha256.slice(0,16))}…</td></tr>`).join('')}
+     </table></div>`;
+  det.scrollIntoView();
+}
+const o_expiry=o=>o.expiry||'';
+function closeProduct(){$('#detail').style.display='none';$('#plist').style.display='block'}
+async function updProfile(id){
+  const b={};
+  for(const k of Object.keys(FIELDS)){const el=$('#pr_'+k);b[k]=el.type==='checkbox'?el.checked:el.value}
+  await api('/api/products/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  await loadState();openProduct(id);
+}
+async function updOb(id,k,v){await api('/api/obligations/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({[k]:v||null})});await loadState()}
+async function upEv(ev,pid){ev.preventDefault();
+  await fetch('/api/products/'+pid+'/evidence',{method:'POST',body:new FormData(ev.target)});
+  ev.target.reset();openProduct(pid);return false}
+
+// ---------- IP
+async function loadIP(){
+  const d=await api('/api/ip');
+  let h='<table><tr><th>Type</th><th>Title</th><th>Ref</th><th>Priority</th><th>Stage</th><th>Deadlines (computed + manual)</th><th></th></tr>';
+  for(const it of d.items){
+    const dls=[...it.computed.map(c=>`${esc(c.date)} ${esc(c.label)}`)];
+    h+=`<tr><td>${esc(it.type)}</td><td><b>${esc(it.title)}</b>${it.notes?`<br><span class="muted">${esc(it.notes)}</span>`:''}</td><td>${esc(it.reference_no||'')}</td><td>${esc(it.priority_date||'')}</td><td>${esc(it.stage||'')}</td>`+
+      `<td>${dls.map(x=>`<div>${x}</div>`).join('')||'<span class="muted">none</span>'}</td>`+
+      `<td><button class="mini danger" onclick="delIP(${it.id})">del</button></td></tr>`;
+  }
+  $('#iptable').innerHTML=h+'</table>';
+}
+function ipForm(){
+  $('#ipform').style.display='block';
+  $('#ipform').innerHTML='<h2>Add IP item</h2><div class="grid2">'+
+   ['type:select:disclosure,provisional,pct,standard,design,trademark','title:text','reference_no:text','priority_date:date','filed_date:date','stage:text','annuity_due:date','next_deadline:date','next_deadline_label:text','notes:text:wide']
+   .map(s=>{const[k,t,opts]=s.split(':');const wide=t==='text'&&(opts==='wide');
+     const inp=t==='select'?`<select id="ipf_${k}">${opts.split(',').map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="${t}" id="ipf_${k}">`;
+     return `<div class="field" ${wide?'style="grid-column:1/-1"':''}><label>${k}</label>${inp}</div>`}).join('')+
+   '</div><button class="pri" style="margin-top:10px" onclick="createIP()">Add</button>';
+}
+async function createIP(){
+  const b={};for(const k of ['type','title','reference_no','priority_date','filed_date','stage','annuity_due','next_deadline','next_deadline_label','notes'])b[k]=$('#ipf_'+k).value||null;
+  await api('/api/ip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  $('#ipform').style.display='none';loadIP();
+}
+async function delIP(id){if(!confirm('Delete IP item?'))return;await api('/api/ip/'+id,{method:'DELETE'});loadIP()}
+
+// ---------- installs
+async function loadInstalls(){
+  const d=await api('/api/installs');CHECKLIST=d.checklist_template;SECTIONS=d.sheet_sections;SLABELS=d.sheet_labels;
+  let h='<table><tr><th>Date</th><th>Client</th><th>Vessel/site</th><th>Product</th><th>Result</th><th></th></tr>';
+  for(const it of d.items)h+=`<tr><td>${esc(it.install_date)}</td><td>${esc(it.client)}</td><td>${esc(it.vessel||it.site||'')}</td><td>${esc(it.product_name||'')}</td><td>${badge(it.result)}</td>`+
+    `<td><a href="/installs/${it.id}/sheet" target="_blank">checklist + commissioning sheet</a> <button class="mini danger" onclick="delInstall(${it.id})">del</button></td></tr>`;
+  $('#instable').innerHTML=h+'</table>';
+}
+function installForm(){
+  const prods=STATE.products;
+  $('#installform').style.display='block';
+  $('#installform').innerHTML='<h2>New install job</h2><div class="row">'+
+   '<div class="field"><label>Client</label><input id="isClient"></div>'+
+   '<div class="field"><label>Site</label><input id="isSite"></div>'+
+   '<div class="field"><label>Vessel</label><input id="isVessel"></div>'+
+   `<div class="field"><label>Product</label><select id="isProduct">${prods.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>`+
+   '<div class="field"><label>Date</label><input type="date" id="isDate"></div>'+
+   '</div><button class="pri" style="margin-top:10px" onclick="createInstall()">Create</button>';
+}
+async function createInstall(){
+  await api('/api/installs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    client:$('#isClient').value,site:$('#isSite').value,vessel:$('#isVessel').value,
+    product_id:+$('#isProduct').value||null,install_date:$('#isDate').value})});
+  $('#installform').style.display='none';loadInstalls();
+}
+async function delInstall(id){if(!confirm('Delete install record?'))return;await api('/api/installs/'+id,{method:'DELETE'});loadInstalls()}
+
+// ---------- watch
+async function loadWatch(){
+  const d=await api('/api/watch');
+  $('#watchtable').innerHTML='<table><tr><th>Framework</th><th>Rule file</th><th>Version</th><th>Last checked</th><th>Source</th><th></th></tr>'+
+    d.items.map(r=>`<tr><td>${esc(r.framework)}</td><td class="muted">${esc(r.rule_file)}</td><td>${esc(r.version)}</td>`+
+      `<td>${r.stamp?esc(r.stamp.checked_at)+(r.stamp.note?` <span class="muted">${esc(r.stamp.note)}</span>`:''):'<span class="warn">never</span>'}</td>`+
+      `<td><a href="${esc(r.source)}" target="_blank">source</a></td>`+
+      `<td><button class="mini" onclick="stamp('${r.rule_file}')">mark checked</button></td></tr>`).join('')+'</table>';
+}
+async function stamp(f){const note=prompt('Note (what changed / all clear):','all clear')||'all clear';
+  await api('/api/watch/'+f,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});loadWatch()}
+
+// ---------- licences
+async function loadLicences(){
+  const d=await api('/api/licences');
+  $('#licencetable').innerHTML='<table><tr><th>Kind</th><th>Holder</th><th>Number</th><th>Expires</th><th></th></tr>'+
+    d.items.map(l=>{const days=l.expires?Math.round((new Date(l.expires)-new Date())/864e5):null;
+      return `<tr><td>${esc(l.kind)}</td><td>${esc(l.holder)}</td><td>${esc(l.number)}</td><td class="${days!==null&&days<30?'d-over':''}">${esc(l.expires||'')}${days!==null?' ('+days+'d)':''}</td><td><button class="mini danger" onclick="delLic(${l.id})">del</button></td></tr>`}).join('')+'</table>';
+}
+function licenceForm(){$('#licenceform').style.display='block';
+  $('#licenceform').innerHTML='<h2>Add licence</h2><div class="row">'+
+  '<div class="field"><label>Kind</label><input id="lfKind" placeholder="QLD electrical work licence"></div>'+
+  '<div class="field"><label>Holder</label><input id="lfHolder"></div>'+
+  '<div class="field"><label>Number</label><input id="lfNum"></div>'+
+  '<div class="field"><label>Expires</label><input type="date" id="lfExp"></div></div>'+
+  '<button class="pri" style="margin-top:10px" onclick="createLic()">Add</button>'}
+async function createLic(){await api('/api/licences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  kind:$('#lfKind').value,holder:$('#lfHolder').value,number:$('#lfNum').value,expires:$('#lfExp').value})});
+  $('#licenceform').style.display='none';loadLicences();loadState()}
+async function delLic(id){if(!confirm('Delete licence?'))return;await api('/api/licences/'+id,{method:'DELETE'});loadLicences();loadState()}
+
+// ---------- settings
+function fillCfg(){$('#cfgCompany').value=STATE.config.company;$('#cfgCode').value=STATE.config.supplier_code}
+async function saveCfg(){await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  company:$('#cfgCompany').value,supplier_code:$('#cfgCode').value})});await loadState();fillCfg()}
+
+loadState().then(()=>{fillCfg();loadIP();loadInstalls();loadWatch();loadLicences()});
+</script>
+</body>
+</html>

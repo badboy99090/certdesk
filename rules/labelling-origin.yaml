@@ -1,0 +1,16 @@
+framework: Labelling and origin
+authority: ACCC
+version: "2026-10"
+source: https://www.accc.gov.au/business/advertising-and-promotions/claiming-made-in-australia
+applies_when:
+  - product_type: {in: [manufactured, imported]}
+obligations:
+  - id: supplier-marking
+    what: Product must be identifiable to supplier - name and address in/on product or packaging (trade description requirement)
+    evidence: label artwork / packaging proof
+    fee: "0"
+  - id: origin-claims
+    what: Any "Made in Australia" / "Australian Made" claim must be substantiated (substantial transformation test); country of origin for imported items
+    evidence: substantiation note
+    fee: "0"
+    notes: Boards assembled in AU from imported components - wording matters ("Assembled in Australia from imported components" may be the honest form). Verify claim wording before printing

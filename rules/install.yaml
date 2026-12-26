@@ -1,0 +1,34 @@
+framework: Installation compliance (marine/general)
+authority: QLD ESO / ACMA
+version: "2026-10"
+source: AS/NZS 3004 electrical installations - small craft
+applies_when:
+  - installed_by_us: true
+obligations:
+  - id: electrical-licence
+    what: Fixed-wiring electrical work only under a valid QLD electrical work licence - licence number + expiry tracked in Licences
+    evidence: licence record in Licences module (auto-checked for expiry)
+    fee: "0"
+  - id: asnzs3004-checklist
+    what: "Boat DC installations: complete AS/NZS 3004-based checklist per job (conductor sizing, overcurrent protection at source, battery location/ventilation/securing, bonding, segregation, voltage drop, chafe protection, access to fuses)"
+    evidence: checklist record per install (Installs module)
+    fee: "0"
+    applies_when:
+      - vessel_install: true
+  - id: commissioning-sheet
+    what: House commissioning standard per job - dead / bump / live / limits / nameplate / handover, signed
+    evidence: commissioning sheet per install (Installs module generates it)
+    fee: "0"
+  - id: vhf-records
+    what: "If VHF radio installed: ship station class licence (no fee, ACMA) + operator certificate (LROCP) recorded for the vessel/client"
+    evidence: station + operator cert copies in install record
+    fee: "LROCP course/cert fee is client's (VERIFY current)"
+    applies_when:
+      - vhf_radio: true
+    verify: true
+  - id: radio-limit-check
+    what: "Any transmitter install: verify antenna gain/power keeps unit inside class licence limits (install must not de-comply the product)"
+    evidence: antenna spec noted on install record
+    fee: "0"
+    applies_when:
+      - transmitters: true

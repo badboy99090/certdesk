@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Part of CertDesk. Licence: MIT — see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dossier — {{ product.name }} {{ product.model }}</title>
+<style>
+:root{--ink:#17272b;--paper:#faf8f3;--salt:#f2eee6;--accent:#ff5a24;--accent-ink:#fff;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:"Inter","SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font:12.5px/1.6 var(--sans);color:var(--ink);background:var(--paper);margin:28px auto;max-width:900px;font-variant-numeric:tabular-nums}
+h1{font:700 24px/1.15 var(--serif);letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
+h2{font:700 15.5px/1.25 var(--serif);letter-spacing:-.02em;margin:22px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px;text-wrap:balance}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid rgba(23,39,43,.28);padding:5px 9px;text-align:left;vertical-align:top;font-size:11.5px;line-height:1.5}
+th{background:var(--salt);font:600 10px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#4a555a}
+td b.clause{font-family:var(--serif);font-weight:600}
+.ok{color:#0a6b2f;font-weight:600}.todo{color:#a06000;font-weight:600}.na{color:#888}
+.ev{font-size:10.5px;color:#333}
+.muted{color:#666;text-wrap:pretty}
+code{font-family:var(--mono);font-size:11px}
+button{font:800 13px/1.4 var(--sans);padding:5px 14px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:background-color 250ms cubic-bezier(.2,.7,.2,1),transform 250ms cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){button:hover{background:#ff7a47;transform:translateY(-2px)}}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@page{margin:16mm}
+@media print{.noprint{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style>
+</head>
+<body>
+<h1>Compliance dossier — {{ product.name }} {{ product.model }} rev {{ product.hw_rev }}</h1>
+<div class="muted">{{ config.company }}{% if config.supplier_code %} · Responsible Supplier {{ config.supplier_code }}{% endif %}
+· generated {{ today }} · status: {{ product.status }}</div>
+
+<h2>1. Product profile (intake answers)</h2>
+<table>
+{% for k, v in product.profile.items() %}
+<tr><th style="width:230px">{{ k }}</th><td>{{ v }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>2. Obligations and status</h2>
+<table>
+<tr><th>Framework / obligation</th><th>What is required</th><th>Status</th><th>Renewal</th><th>Evidence on file</th></tr>
+{% set ns = [] %}
+{% for o in obligations %}
+<tr>
+  <td><b class="clause">{{ o.framework }}</b><br>{{ o.rule_id }}</td>
+  <td>{{ o.what }}{% if o.notes %}<br><span class="muted">{{ o.notes }}</span>{% endif %}
+      {% if o.verify %}<br><b class="todo">VERIFY fee/date</b>{% endif %}</td>
+  <td class="{% if o.status == 'compliant' %}ok{% elif o.status == 'not_applicable' %}na{% else %}todo{% endif %}">{{ o.status }}</td>
+  <td>{{ o.expiry or '' }}</td>
+  <td>{% for e in evidence.get(o.id, []) %}<div class="ev">• {{ e.filename }} ({{ e.sha256[:12] }},
+      {% if e.expires %}exp {{ e.expires }}{% else %}no expiry{% endif %})</div>{% else %}—{% endfor %}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>3. Regulatory compliance mark label</h2>
+<p>Label layout: <b>{{ product.name }} {{ product.model }}</b> — RCM + supplier identification.
+See label generator (product page → RCM label SVG). Official ACMA artwork must be used on the
+physical product; the generator uses placeholder artwork until
+<code>vault/brand/rcm-official.svg</code> is provided.</p>
+
+<h2>4. Declaration</h2>
+<p>The information in this dossier was compiled from the supplier's intake record and retained
+evidence. Signed records and original test reports are held in the evidence vault.</p>
+<p class="muted">Prepared {{ today }} — {{ config.company }}. Print to PDF for regulator requests (ACMA / ESO / ACCC).</p>
+<p class="noprint"><button onclick="window.print()">Print / save as PDF</button></p>
+</body>
+</html>

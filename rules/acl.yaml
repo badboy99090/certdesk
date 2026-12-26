@@ -1,0 +1,20 @@
+framework: ACL + ACCC product safety
+authority: ACCC / QLD Fair Trading
+version: "2026-10"
+source: https://www.productsafety.gov.au
+applies_when:
+  - sold_consumers: true
+obligations:
+  - id: consumer-guarantees
+    what: Warranty terms must not misstate ACL consumer guarantees (guarantees cannot be excluded - review warranty card wording)
+    evidence: warranty document (ACL-consistent)
+    fee: "0"
+  - id: recall-plan
+    what: Know the recall path - ACCC Product Safety Recalls Australia website, notification duty if a product is unsafe
+    evidence: recall procedure note in dossier
+    fee: "0"
+  - id: injury-reporting
+    what: Serious injury/illness/death associated with a product must be reported to the Minister/ACCC within 2 days of becoming aware
+    evidence: incident log (Installs + this register)
+    fee: "0"
+    notes: Standing knowledge obligation - rare but the clock is short when it fires

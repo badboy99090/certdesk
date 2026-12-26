@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Part of CertDesk. Licence: MIT — see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install {{ install.id }} — {{ install.client }}</title>
+<style>
+:root{--ink:#17272b;--paper:#faf8f3;--salt:#f2eee6;--accent:#ff5a24;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:"Inter","SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font:13px/1.6 var(--sans);color:var(--ink);background:var(--paper);margin:26px auto;max-width:860px;font-variant-numeric:tabular-nums}
+h1{font:700 22px/1.15 var(--serif);letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
+h2{font:700 15px/1.25 var(--serif);letter-spacing:-.02em;margin:20px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px;text-wrap:balance}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid rgba(23,39,43,.28);padding:5px 9px;text-align:left;font-size:12px;vertical-align:top;line-height:1.5}
+th{background:var(--salt);font:600 10px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#4a555a}
+.muted{color:#666;text-wrap:pretty}
+.box{width:13px;height:13px;border:1.4px solid var(--ink);border-radius:2px;display:inline-block;margin-right:8px;vertical-align:-2px}
+.done .box{background:var(--ink)}
+button{font:800 13px/1.4 var(--sans);padding:5px 14px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:#fff;cursor:pointer;transition:background-color 250ms cubic-bezier(.2,.7,.2,1),transform 250ms cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){button:hover{background:#ff7a47;transform:translateY(-2px)}}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@page{margin:15mm}
+@media print{.noprint{display:none}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<h1>Install record {{ install.id }} — {{ install.client }}</h1>
+<div class="muted">{{ install.install_date }} · vessel {{ install.vessel or '—' }} · site {{ install.site or '—' }}
+· product {{ install.product_name or '—' }} {{ install.product_model or '' }} · result: {{ install.result }}</div>
+{% if install.notes %}<p>{{ install.notes }}</p>{% endif %}
+
+<h2>AS/NZS 3004-based checklist</h2>
+<table>
+{% for item, _ignore in checklist_template %}
+<tr class="{{ 'done' if checklist.get(loop.index0|string) else '' }}"><td>
+  <span class="box"></span>{{ item }}
+</td></tr>
+{% endfor %}
+</table>
+
+<h2>Commissioning — house standard</h2>
+{% for sec in sheet_sections %}
+<div><b>{{ sec|capitalize }}</b> — {{ sheet_labels[sec] }}</div>
+<table><tr><th style="width:60px">Pass</th><th>Notes / readings</th></tr>
+<tr><td>{{ "☑" if sheet.get(sec+'_ok') else "☐" }}</td>
+    <td>{{ sheet.get(sec+'_notes') or '' }}</td></tr></table>
+{% endfor %}
+
+<h2>Handover</h2>
+<table>
+<tr><th>Technician</th><td>______________________</td><th>Date</th><td>______________</td></tr>
+<tr><th>Client signature</th><td>______________________</td><th>Date</th><td>______________</td></tr>
+</table>
+<p class="muted">Asset serial / nameplate applied: {{ sheet.get('nameplate_serial') or '____________' }}</p>
+
+<p class="noprint">
+<button onclick="window.print()">Print / save as PDF</button>
+<button onclick="location='/installs/{{ install.id }}/edit'">Fill in / update this record</button>
+</p>
+</body>
+</html>

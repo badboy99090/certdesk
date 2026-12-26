@@ -1,0 +1,28 @@
+framework: ACMA EMC (RCM)
+authority: ACMA
+version: "2026-10"
+source: https://www.acma.gov.au/emc-framework
+applies_when:
+  - product_type: {in: [manufactured, imported]}
+    electronic: true
+obligations:
+  - id: rs-registration
+    what: Register as Responsible Supplier on the ACMA national database (company level, once, annual renewal)
+    evidence: RS registration certificate
+    fee: "~$178/yr (VERIFY)"
+    renewal: annual
+    verify: true
+  - id: emc-test
+    what: EMC test to AS/NZS CISPR 32 (or ACMA-listed equivalent) by NATA-accredited lab
+    evidence: EMC test report + lab NATA scope reference
+    fee: "market rate, typically $2-8k per product (VERIFY)"
+    notes: Re-test on any HW revision that changes emissions behaviour (PSU, clocks, layout)
+    verify: true
+  - id: rcm-label
+    what: Apply RCM + supplier identification to product BEFORE supply (label, etch, or packaging per labelling notice)
+    evidence: label artwork + photo of applied label
+    fee: "0"
+  - id: records
+    what: Keep compliance records (test reports, DoC, label records) available for inspection while supplying
+    evidence: this dossier (CertDesk export)
+    fee: "0"

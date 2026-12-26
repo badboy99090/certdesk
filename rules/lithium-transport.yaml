@@ -1,0 +1,12 @@
+framework: Lithium battery transport (UN 38.3)
+authority: CASA / carriers (air), ADG code (road)
+version: "2026-10"
+source: https://www.casa.gov.au/knowledge-base/page/lithium-batteries
+applies_when:
+  - li_ion: true
+obligations:
+  - id: un383-summary
+    what: Obtain UN 38.3 test summary for the cell/pack from the battery maker; keep with shipping docs - required before air freight
+    evidence: UN 38.3 test summary document
+    fee: "0 (free from cell/pack maker)"
+    notes: Applies to products shipped WITH batteries installed and to spare packs. Marked-lithium label requirements for >100 Wh packs

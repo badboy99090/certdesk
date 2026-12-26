@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Part of CertDesk. Licence: MIT — see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit install {{ install.id }}</title>
+<style>
+:root{
+--bg:#0b1c21;--panel:#10242a;--panel-2:#153037;
+--field:#0d2026;--line:rgba(191,227,220,.16);--line-2:rgba(191,227,220,.32);
+--fg:#edf3ee;--dim:#8fa8a2;--accent:#ff5a24;--accent-2:#ff7a47;--accent-ink:#1b0c04;--link:#9fd8cb;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:"Inter","SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+--shadow-1:7px 8px 0 rgba(0,0,0,.38);
+--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font:15px/1.6 var(--sans);color:var(--fg);background:var(--bg);margin:0;padding:26px 28px;max-width:880px;font-variant-numeric:tabular-nums}
+::selection{background:rgba(191,227,220,.28)}
+h1{font:700 clamp(1.5rem,3vw,1.9rem)/1.15 var(--serif);letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance}
+h2{font:700 1.15rem/1.25 var(--serif);letter-spacing:-.025em;margin:22px 0 10px;text-wrap:balance}
+.item{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:13.5px}
+.item label:hover{color:var(--fg)}
+.item label{font-size:13.5px;color:var(--fg)}
+.box{width:15px;height:15px;accent-color:var(--accent);margin-top:2px}
+input,textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:5px 9px}
+input:focus,textarea:focus{border-color:var(--accent);outline:none}
+button{font:600 13px/1.4 var(--sans);color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:5px 11px;cursor:pointer;transition:background-color 250ms var(--ease),border-color 250ms var(--ease),box-shadow 250ms var(--ease),transform 250ms var(--ease)}
+@media(hover:hover){button:hover{background:#1a3a42;border-color:var(--line-2);transform:translateY(-1px)}}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,.box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800;box-shadow:3px 4px 0 rgba(0,0,0,.45)}
+@media(hover:hover){button.pri:hover{background:var(--accent-2);border-color:var(--accent-2);transform:translateY(-2px)}}
+textarea{width:100%;min-height:42px;box-sizing:border-box}
+.sec{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:var(--shadow-1)}
+.sec>b{font-family:var(--serif);font-weight:700;letter-spacing:-.02em}
+label{font:600 .65rem/1.5 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px;transition:color 200ms var(--ease)}
+@media(hover:hover){a:hover{color:#bfe3dc}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body>*{animation:rise 500ms var(--ease) both}
+body>*:nth-child(2){animation-delay:90ms}
+body>*:nth-child(3){animation-delay:180ms}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important;animation-delay:0ms!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<h1>Install {{ install.id }} — {{ install.client }} ({{ install.install_date }})</h1>
+
+<h2>AS/NZS 3004-based checklist</h2>
+{% for item, _ in checklist_template %}
+<div class="item"><input type="checkbox" class="box" id="cl{{ loop.index0 }}" {{ 'checked' if checklist.get(loop.index0|string) }} onchange="save()">
+<label for="cl{{ loop.index0 }}" style="margin:0">{{ item }}</label></div>
+{% endfor %}
+
+<h2>Commissioning — house standard</h2>
+{% for sec in sheet_sections %}
+<div class="sec"><b>{{ sec|capitalize }}</b> — {{ sheet_labels[sec] }}<br>
+<input type="checkbox" class="box" id="sh_{{ sec }}_ok" {{ 'checked' if sheet.get(sec+'_ok') }} onchange="save()"> <label>pass</label>
+<textarea id="sh_{{ sec }}_notes" placeholder="readings / notes" oninput="qsave()">{{ sheet.get(sec+'_notes') or '' }}</textarea></div>
+{% endfor %}
+
+<div class="sec"><label>Nameplate serial</label><br>
+<input id="sh_nameplate_serial" value="{{ sheet.get('nameplate_serial') or '' }}" oninput="qsave()" style="width:280px"></div>
+
+<div class="sec"><label>Result</label><br>
+{% for r in ['in_progress','complete','defects'] %}
+<input type="radio" name="res" value="{{ r }}" id="res_{{ r }}" {{ 'checked' if install.result==r }} onchange="save()"> <label for="res_{{ r }}" style="margin:0 12px 0 0">{{ r }}</label>
+{% endfor %}</div>
+
+<p>
+<button class="pri" onclick="save();location='/installs/{{ install.id }}/sheet'">Save &amp; open sheet</button>
+<a href="/">back to CertDesk</a> <span id="saved" style="color:#3fb96b"></span></p>
+
+<script>
+const q={};
+function qsave(){clearTimeout(q.t);q.t=setTimeout(save,600)}
+async function save(){
+  const checklist={};{% for item, _ in checklist_template %}
+  checklist['{{ loop.index0 }}']=document.getElementById('cl{{ loop.index0 }}').checked;{% endfor %}
+  const sheet={};{% for sec in sheet_sections %}
+  sheet['{{ sec }}_ok']=document.getElementById('sh_{{ sec }}_ok').checked;
+  sheet['{{ sec }}_notes']=document.getElementById('sh_{{ sec }}_notes').value;{% endfor %}
+  sheet['nameplate_serial']=document.getElementById('sh_nameplate_serial').value;
+  const result=document.querySelector('input[name=res]:checked')?.value;
+  await fetch('/api/installs/{{ install.id }}',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({checklist,sheet,result})});
+  document.getElementById('saved').textContent='saved '+new Date().toLocaleTimeString();
+}
+</script>
+</body>
+</html>

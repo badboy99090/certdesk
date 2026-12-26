@@ -1,0 +1,16 @@
+framework: Button/coin battery mandatory standard
+authority: ACCC
+version: "2026-10"
+source: https://www.productsafety.gov.au/product-safety-laws/safety-standards/bans-standards/button-batteries
+applies_when:
+  - button_cell: true
+obligations:
+  - id: compliance-info
+    what: Meet Consumer Goods (Button/Cell Batteries) Safety Standard - secure battery compartment (screw or double action), warnings on packaging and instructions
+    evidence: design proof (enclosure spec) + warning artwork + packaging proof
+    fee: "0"
+    notes: Also applies to button cells SHIPPED with the product (spares). Keep supplier compliance statements for loose cells
+  - id: supplier-statement
+    what: Keep battery supplier's compliance statement for cells used
+    evidence: supplier statement in vault
+    fee: "0"
